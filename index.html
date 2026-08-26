@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="สื่อการเรียนรู้ชีววิทยา ม.6 เรื่องระบบประสาทและการส่งกระแสประสาท - Interactive Biology Report & Learning Dashboard">
+    <title>ระบบประสาท (Nervous System) - Interactive Learning & Assessment SPA</title>
+
+    <!-- Chosen Palette: Emerald Neuron (Warm Slate/Emerald/Teal/Cyan Minimalist Harmony) -->
+    <!-- Application Structure Plan: 
+        1. Sticky Header & Interactive Navigation: Allows smooth tab-based switching between Dashboard, Lessons, Simulators, Solved Examples, and Quiz Suite.
+        2. Visual Summary Dashboard: Executive summary of neurophysiology metrics, dynamic interactive Action Potential phase simulator (Chart.js line chart), and nerve conduction speed comparison (Chart.js bar chart).
+        3. Exploratory Lesson Sections: Dynamic thematic breakdown (Membrane Potential, Conduction Factors, Synapses, and Ion Balance) with rich HTML/CSS visual diagrams and formula references.
+        4. Interactive Calculators & Simulators: Real-time calculation tools for Nernst Potential, Conduction Speed, and Max Refractory Frequency.
+        5. Solved Examples Explorer: Searchable/filterable collection of classic neurobiology problem cards with expandable step-by-step MathJax derivations.
+        6. Enhanced Quiz Suite: Dual mode quiz engine supporting both interactive Multiple-Choice conceptual questions and Parametric calculation problems with auto-randomize N buttons, string normalization, and flexible decimal tolerance.
+        WHY: Solves input handling issues, adds immediate multiple-choice capability, and ensures robust student self-assessment.
+    -->
+    <!-- Visualization & Content Choices:
+        - Action Potential Curve -> Line Chart (Chart.js) -> Interactive phase slider & play/pause -> Highlights resting, threshold, depolarization, repolarization, hyperpolarization.
+        - Conduction Speed comparison -> Bar Chart (Chart.js) -> Fiber type selection -> Demonstrates myelin & diameter impact on speed.
+        - Reflex Arc Delay Breakdown -> Doughnut Chart (Chart.js) -> Dynamic input for axon length & synapse count -> Visually compares axon vs synaptic latency.
+        - Math/Equations -> MathJax v3 -> Dynamic rendering on interactive state changes -> Clear mathematical foundation.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- MathJax for TeX/LaTeX rendering -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        html, body {
+            overflow-x: hidden !important;
+            max-width: 100vw;
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Responsive Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-correct {
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        .result-incorrect {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .btn-hitech {
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.15);
+        }
+
+        .btn-hitech:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px -2px rgba(16, 185, 129, 0.25);
+        }
+
+        mjx-container {
+            font-size: 105% !important;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        *:focus-visible {
+            outline: 3px solid #10b981;
+            outline-offset: 2px;
+        }
+
+        #mobile-menu {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Navigation Bar -->
+    <nav class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-emerald-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Brand / Logo -->
+                <div class="flex items-center cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl font-bold shadow-md mr-3">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base sm:text-lg text-slate-900 tracking-tight block leading-none">ชีววิทยา: ระบบประสาท</span>
+                        <span class="text-xs text-emerald-600 font-medium">ม.6 | อวัยวะรับความรู้สึกและการนำกระแสประสาท</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">
+                        <i class="fa-solid fa-chart-line mr-1.5"></i>ภาพรวม & แดชบอร์ด
+                    </button>
+                    <button onclick="switchTab('lessons')" id="nav-lessons" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-book-open mr-1.5"></i>สาระการเรียนรู้
+                    </button>
+                    <button onclick="switchTab('simulators')" id="nav-simulators" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-sliders mr-1.5"></i>จำลอง & คำนวณ
+                    </button>
+                    <button onclick="switchTab('examples')" id="nav-examples" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-lightbulb mr-1.5"></i>คลังตัวอย่าง
+                    </button>
+                    <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-pen-to-square mr-1.5"></i>แบบทดสอบ
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 hover:text-emerald-600 p-2 rounded-lg focus:outline-none" aria-label="Toggle Menu">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="bg-white border-b border-slate-200 md:hidden">
+            <div class="px-4 py-3 space-y-2">
+                <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-md font-medium text-sm">
+                    <i class="fa-solid fa-chart-line mr-2 text-emerald-500"></i> ภาพรวม & แดชบอร์ด
+                </button>
+                <button onclick="switchTab('lessons'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-md font-medium text-sm">
+                    <i class="fa-solid fa-book-open mr-2 text-teal-500"></i> สาระการเรียนรู้
+                </button>
+                <button onclick="switchTab('simulators'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-md font-medium text-sm">
+                    <i class="fa-solid fa-sliders mr-2 text-cyan-500"></i> จำลอง & คำนวณ
+                </button>
+                <button onclick="switchTab('examples'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-md font-medium text-sm">
+                    <i class="fa-solid fa-lightbulb mr-2 text-amber-500"></i> คลังตัวอย่าง
+                </button>
+                <button onclick="switchTab('quiz'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-md font-medium text-sm">
+                    <i class="fa-solid fa-pen-to-square mr-2 text-indigo-500"></i> แบบทดสอบ
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sub-Header Metadata Banner -->
+    <header class="bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white shadow-inner py-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs sm:text-sm gap-2">
+            <div class="flex items-center space-x-2">
+                <span class="bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-medium">ชีววิทยาเพิ่มเติม</span>
+                <span class="text-slate-300">|</span>
+                <span>ระดับชั้นมัธยมศึกษาปีที่ 6</span>
+            </div>
+            <div class="flex items-center space-x-4 text-emerald-200">
+                <span><i class="fa-solid fa-flask mr-1"></i>หน่วยการเรียนรู้ที่ 1: ระบบประสาท</span>
+                <span><i class="fa-solid fa-chalkboard-user mr-1"></i>ครูผู้สอน: <strong class="text-white font-medium">นางสาวสมโรจน์ สมณาศักดิ์</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ================= SECTION 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-content fade-in space-y-6">
+            <!-- Intro Paragraph -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">แดชบอร์ดสรุปและแบบจำลองระบบประสาท</h1>
+                        <p class="text-slate-600 text-sm leading-relaxed max-w-3xl">
+                            ยินดีต้อนรับสู่ศูนย์กลางการเรียนรู้แบบโต้ตอบสำหรับวิชาชีววิทยา ม.6 เรื่องระบบประสาท (Nervous System) แดชบอร์ดนี้ออกแบบมาเพื่อให้นักเรียนสามารถสำรวจกลไกศักย์ไฟฟ้าเยื่อหุ้มเซลล์ (Action Potential), การนำกระแสประสาท (Nerve Conduction), การปั๊มไอออน และการคำนวณทางประสาทชีววิทยาได้ผ่าน visual interactive dashboard
+                        </p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="switchTab('quiz')" class="btn-hitech bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm flex items-center shadow">
+                            <i class="fa-solid fa-gamepad mr-2"></i>เริ่มทำแบบทดสอบ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">ศักย์ไฟฟ้าพัก (Resting)</div>
+                        <div class="text-xl font-bold text-slate-900">-70 <span class="text-sm font-normal text-slate-500">mV</span></div>
+                        <div class="text-xs text-emerald-600">$\text{Na}^+/\text{K}^+$ Pump ทำงานตลอดเวลา</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-teal-100 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">ความเร็วสูงสุด (Myelinated)</div>
+                        <div class="text-xl font-bold text-slate-900">120 <span class="text-sm font-normal text-slate-500">m/s</span></div>
+                        <div class="text-xs text-teal-600">นำกระแสประสาทแบบ Saltatory</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-cyan-100 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">อัตราการแลกเปลี่ยนไอออน</div>
+                        <div class="text-xl font-bold text-slate-900">3 : 2</div>
+                        <div class="text-xs text-cyan-600">$3\text{Na}^+_{\text{out}} : 2\text{K}^+_{\text{in}}$ ใช้ 1 ATP</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">ระยะเวลา Action Potential</div>
+                        <div class="text-xl font-bold text-slate-900">1 - 5 <span class="text-sm font-normal text-slate-500">ms</span></div>
+                        <div class="text-xs text-indigo-600">รวมระยะดื้อ (Refractory Period)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interactive Visualizations (Charts Grid) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Chart 1: Interactive Action Potential Simulator -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-wave-square text-emerald-500 mr-2"></i>กราฟจำลองการเกิด Action Potential</h3>
+                                <p class="text-xs text-slate-500">แสดงการเปลี่ยนแปลงความต่างศักย์ไฟฟ้าเยื่อหุ้มเซลล์ตามเวลา ($\text{mV}$ vs $\text{ms}$)</p>
+                            </div>
+                            <span class="bg-emerald-50 text-emerald-700 text-xs px-2.5 py-1 rounded-full font-medium">Interactive Chart</span>
+                        </div>
+                        
+                        <!-- Chart Container Wrapper -->
+                        <div class="chart-container">
+                            <canvas id="actionPotentialChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Phase Controls -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                            <span>ขั้นตอนการเกิด Action Potential:</span>
+                            <span id="current-phase-label" class="text-emerald-600 font-bold">1. ศักย์ไฟฟ้าพัก (Resting Potential)</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1 text-center text-xs">
+                            <button onclick="highlightPhase(0)" class="p-2 rounded bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition font-medium">1. Rest</button>
+                            <button onclick="highlightPhase(1)" class="p-2 rounded bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition font-medium">2. Depol</button>
+                            <button onclick="highlightPhase(2)" class="p-2 rounded bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition font-medium">3. Peak</button>
+                            <button onclick="highlightPhase(3)" class="p-2 rounded bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition font-medium">4. Repol</button>
+                            <button onclick="highlightPhase(4)" class="p-2 rounded bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 transition font-medium">5. Hyper</button>
+                        </div>
+                        <div id="phase-explanation" class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100 text-xs text-slate-700 leading-relaxed">
+                            <strong>ภาวะพัก (Resting State):</strong> ศักย์ไฟฟ้าอยู่ที่ประมาณ $-70\text{ mV}$ ช่อง $\text{Na}^+$ และ $\text{K}^+$ แบบเปิดปิดด้วยไฟฟ้าปิดอยู่
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Nerve Fiber Conduction Speed Comparison -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900"><i class="fa-solid fa-chart-column text-teal-500 mr-2"></i>เปรียบเทียบอัตราเร็วตามประเภทใยประสาท</h3>
+                                <p class="text-xs text-slate-500">ผลของเยื่อหุ้มไมอีลิน (Myelin Sheath) และขนาดเส้นผ่านศูนย์กลางแอกซอน</p>
+                            </div>
+                            <span class="bg-teal-50 text-teal-700 text-xs px-2.5 py-1 rounded-full font-medium">Speed Analysis</span>
+                        </div>
+
+                        <!-- Chart Container Wrapper -->
+                        <div class="chart-container">
+                            <canvas id="conductionSpeedChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Fiber Selector -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-2">
+                        <label class="block text-xs font-semibold text-slate-600">เลือกประเภทใยประสาทเพื่อดูรายละเอียด:</label>
+                        <select id="fiber-select" onchange="updateFiberDetail()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-teal-500">
+                            <option value="A-alpha">Type A-alpha (Myelinated, 13-20 µm) - สั่งการกล้ามเนื้อลาย</option>
+                            <option value="A-beta">Type A-beta (Myelinated, 6-12 µm) - รับสัมผัสและแรงกด</option>
+                            <option value="B">Type B (Myelinated, 1-3 µm) - ระบบประสาทอัตโนวัติก่อนไซแนปส์</option>
+                            <option value="C">Type C (Unmyelinated, 0.2-1.5 µm) - รับความรู้สึกเจ็บปวดช้า/ร้อน</option>
+                        </select>
+                        <div id="fiber-detail-box" class="bg-teal-50/70 p-3 rounded-xl border border-teal-100 text-xs text-slate-700 leading-relaxed">
+                            <strong>Type A-alpha:</strong> มีเยื่อหุ้มไมอีลินหนาและเส้นผ่านศูนย์กลางใหญ่ที่สุด อัตราเร็วสูงถึง $80-120\text{ m/s}$ นำสัญญาณแบบ Saltatory Conduction
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: LESSONS ================= -->
+        <section id="tab-lessons" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">สรุปเนื้อหาบทเรียน: ระบบประสาทและการส่งกระแสประสาท</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    ส่วนนี้รวบรวมมโนทัศน์สำคัญ (Key Concepts) ทางชีววิทยาประสาท สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 6 ครอบคลุมตั้งแต่โครงสร้างเซลล์ประสาท การเกิดศักย์ไฟฟ้า จนถึงการส่งสัญญาณผ่านจุดประสานประสาท (Synapse)
+                </p>
+            </div>
+
+            <!-- Grid of Lesson Topics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Lesson 1: Resting Potential -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-3 text-emerald-600">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center font-bold text-lg">1</div>
+                        <h3 class="font-bold text-lg text-slate-900">ศักย์ไฟฟ้าพัก ($\text{Resting Potential}$)</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        ในขณะที่เซลล์ประสาทไม่ถูกเร้า เยื่อหุ้มเซลล์จะมีความต่างศักย์ไฟฟ้าประมาณ $-70\text{ mV}$ โดยภายในเซลล์เป็นลบเมื่อเทียบกับภายนอกเซลล์ เกิดจากปัจจัยสำคัญ 3 ประการ:
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-700">
+                        <li class="flex items-start"><i class="fa-solid fa-circle-check text-emerald-500 mr-2 mt-0.5"></i><span><strong>การทำงานของ $\text{Na}^+/\text{K}^+$ Pump:</strong> อาศัยพลังงาน ATP ปั๊ม $3\text{Na}^+$ ออกนอกเซลล์ และนำ $2\text{K}^+$ เข้าสู่เซลล์</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-circle-check text-emerald-500 mr-2 mt-0.5"></i><span><strong>ความสามารถในการรั่วซึม ($\text{Leak Channels}$):</strong> เยื่อหุ้มเซลล์ยอมให้ $\text{K}^+$ รั่วออกนอกเซลล์ได้ดีกว่า $\text{Na}^+$ รั่วเข้าหลายเท่า</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-circle-check text-emerald-500 mr-2 mt-0.5"></i><span><strong>สารโมเลกุลใหญ่ภายในเซลล์:</strong> โปรตีน สารประกอบฟอสเฟต และกรดนิวคลีอิกที่มีประจุลบแพร่ออกนอกเซลล์ไม่ได้</span></li>
+                    </ul>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100 text-center text-xs font-mono font-semibold text-emerald-800">
+                        $$ 3\text{Na}^+_{\text{out}} : 2\text{K}^+_{\text{in}} \quad \Rightarrow \quad V_m \approx -70\text{ mV} $$
+                    </div>
+                </div>
+
+                <!-- Lesson 2: Action Potential Phases -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-3 text-teal-600">
+                        <div class="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center font-bold text-lg">2</div>
+                        <h3 class="font-bold text-lg text-slate-900">ระยะต่างๆ ของ Action Potential</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        เมื่อสิ่งเร้ากระตุ้นถึงขีดเริ่มเปลี่ยน (Threshold potential $\approx -55\text{ mV}$) ช่องไอออนแบบเปิดปิดด้วยไฟฟ้า ($\text{Voltage-gated Channels}$) จะทำงานตามลำดับ:
+                    </p>
+                    <div class="space-y-2 text-xs">
+                        <div class="p-2.5 bg-teal-50 rounded-lg border border-teal-100">
+                            <strong class="text-teal-800">1. Depolarization:</strong> $\text{Voltage-gated Na}^+\text{ channel}$ เปิด $\text{Na}^+$ ทะลักเข้าสู่ภายในเซลล์ ศักย์ไฟฟ้าพุ่งขึ้นสูงถึง $+35\text{ mV}$
+                        </div>
+                        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200">
+                            <strong class="text-slate-800">2. Repolarization:</strong> ช่อง $\text{Na}^+$ ปิด (Inactivated) และ $\text{Voltage-gated K}^+\text{ channel}$ เปิด $\text{K}^+$ ทะลักออกนอกเซลล์ ศักย์ไฟฟ้าลดลง
+                        </div>
+                        <div class="p-2.5 bg-cyan-50 rounded-lg border border-cyan-100">
+                            <strong class="text-cyan-800">3. Hyperpolarization & Refractory Period:</strong> ช่อง $\text{K}^+$ ปิดช้า ทำให้ศักย์ไฟฟ้าลดต่ำกว่าปกติ (ประมาณ $-75\text{ mV}$) เกิดระยะดื้อเด็ดขาด ($\text{Absolute Refractory Period}$)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson 3: Nerve Impulse Conduction -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-3 text-cyan-600">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-100 flex items-center justify-center font-bold text-lg">3</div>
+                        <h3 class="font-bold text-lg text-slate-900">ปัจจัยที่มีผลต่ออัตราเร็วของกระแสประสาท</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        อัตราเร็วในการนำกระแสประสาท ($v = \Delta s / \Delta t$) ขึ้นอยู่กับคุณสมบัติทางกายภาพและชีวภาพของใยประสาท:
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-700">
+                        <li class="flex items-start"><i class="fa-solid fa-circle-notch text-cyan-500 mr-2 mt-0.5"></i><span><strong>เยื่อหุ้มไมอีลิน (Myelin Sheath):</strong> ทำหน้าที่เป็นฉนวนไฟฟ้า ทำให้เกิดการนำกระแสประสาทแบบก้าวกระโดด (Saltatory Conduction) ข้าม Node of Ranvier อัตราเร็วสูงกว่าใยประสาทที่ไม่มีไมอีลินหลายเท่า</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-circle-notch text-cyan-500 mr-2 mt-0.5"></i><span><strong>ขนาดเส้นผ่านศูนย์กลางแอกซอน:</strong> แอกซอนขนาดใหญ่มีความต้านทานภายใน ($\text{Internal Resistance}$) ต่ำกว่า ส่งกระแสประสาทได้เร็วกว่า</span></li>
+                    </ul>
+                </div>
+
+                <!-- Lesson 4: Synapses & Neurotransmitters -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-3 text-indigo-600">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center font-bold text-lg">4</div>
+                        <h3 class="font-bold text-lg text-slate-900">ไซแนปส์ (Synapse) และวงจรรีเฟล็กซ์</h3>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        บริเวณจุดเชื่อมต่อระหว่างเซลล์ประสาท เรียกว่า Cyber/Chemical Synapse การส่งสัญญาณต้องใช้น้ำย่อยและสารสื่อประสาท (Neurotransmitters):
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-700">
+                        <li class="flex items-start"><i class="fa-solid fa-bolt-lightning text-indigo-500 mr-2 mt-0.5"></i><span>กระแสประสาทเดินทางถึงปลายแอกซอน $\rightarrow \text{Ca}^{2+}$ ไหลเข้า $\rightarrow$ ถุงบรรจุสารสื่อประสาท (Synaptic Vesicle) หลอมรวมกับเยื่อหุ้มเซลล์ปล่อย Acetylcholine หรือ Norepinephrine</span></li>
+                        <li class="flex items-start"><i class="fa-solid fa-clock text-indigo-500 mr-2 mt-0.5"></i><span><strong>Synaptic Delay:</strong> เวลาหน่วง ณ จุดประสานประสาทแต่ละจุด (ประมาณ $0.5\text{ ms}$)</span></li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= SECTION 3: SIMULATORS & CALCULATORS ================= -->
+        <section id="tab-simulators" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">เครื่องมือจำลองและการคำนวณทางประสาทชีววิทยา</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    ใช้เครื่องมือโต้ตอบด้านล่างนี้เพื่อทดลองปรับเปลี่ยนตัวแปรทางฟิสิกส์-ชีววิทยา เช่น ความเข้มข้นไอออน, ระยะทางใยประสาท, หรือระยะเวลาดื้อเด็ดขาด เพื่อคำนวณผลลัพธ์แบบเรียลไทม์
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Calculator 1: Nernst Potential Calculator -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-900"><i class="fa-solid fa-calculator text-emerald-600 mr-2"></i>1. คำนวณ Nernst Potential ($E_{\text{K}}$)</h3>
+                        <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded">Potassium Equilibrium</span>
+                    </div>
+                    
+                    <p class="text-xs text-slate-600">คำนวณศักย์ไฟฟ้าดุลยภาพของโพแทสเซียมไอออนจากสูตร: $$ E_{\text{K}} = 61 \log_{10}\left(\frac{[\text{K}^+]_{\text{out}}}{[\text{K}^+]_{\text{in}}}\right)\ \text{mV} $$</p>
+
+                    <div class="space-y-3 pt-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">$[\text{K}^+]_{\text{out}}$ ภายนอกเซลล์ ($\text{mM}$):</label>
+                            <input type="number" id="nernst-k-out" value="5" step="0.5" oninput="calcNernst()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">$[\text{K}^+]_{\text{in}}$ ภายในเซลล์ ($\text{mM}$):</label>
+                            <input type="number" id="nernst-k-in" value="140" step="1" oninput="calcNernst()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm">
+                        </div>
+
+                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-center">
+                            <div class="text-xs text-emerald-700 font-medium">ค่าความต่างศักย์ดุลยภาพ $E_{\text{K}}$ ที่คำนวณได้:</div>
+                            <div id="nernst-result" class="text-2xl font-bold text-emerald-900 mt-1">-90.17 mV</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator 2: Max Refractory Frequency Calculator -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-900"><i class="fa-solid fa-stopwatch text-teal-600 mr-2"></i>2. คำนวณขีดจำกัดความถี่สูงสุด ($f_{\max}$)</h3>
+                        <span class="text-xs bg-teal-100 text-teal-800 px-2 py-1 rounded">Absolute Refractory</span>
+                    </div>
+                    
+                    <p class="text-xs text-slate-600">คำนวณความถี่สูงสุดในการส่ง Action Potential ต่อวินาทีจากระยะดื้อเด็ดขาด: $$ f_{\max} = \frac{1}{t_{\text{ref}}} $$</p>
+
+                    <div class="space-y-3 pt-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ระยะดื้อเด็ดขาด $t_{\text{ref}}$ (มิลลิวินาที, $\text{ms}$):</label>
+                            <input type="number" id="ref-time-input" value="2.0" step="0.1" min="0.5" max="10" oninput="calcRefractory()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm">
+                        </div>
+
+                        <div class="bg-teal-50 p-4 rounded-xl border border-teal-100 text-center">
+                            <div class="text-xs text-teal-700 font-medium">ความถี่สูงสุดในการส่งกระแสประสาท:</div>
+                            <div id="ref-result" class="text-2xl font-bold text-teal-900 mt-1">500.00 Hz (ครั้ง/วินาที)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator 3: Reflex Arc Total Time Simulator with Doughnut Chart -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 lg:col-span-2">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-900"><i class="fa-solid fa-route text-indigo-600 mr-2"></i>3. จำลองเวลารวมการส่งสัญญาณในวงจรรีเฟล็กซ์ ($\text{Reflex Arc Latency}$)</h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 px-2 py-1 rounded">Axon & Synaptic Delay</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">ระยะทางใยประสาทรวม ($\text{meter}$):</label>
+                                <input type="number" id="reflex-dist" value="0.9" step="0.1" oninput="updateReflexCalc()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">อัตราเร็วการนำกระแสประสาท ($\text{m/s}$):</label>
+                                <input type="number" id="reflex-speed" value="30" step="5" oninput="updateReflexCalc()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนจุดประสานประสาท (Synapses):</label>
+                                <input type="number" id="reflex-synapses" value="3" step="1" min="1" max="10" oninput="updateReflexCalc()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm">
+                            </div>
+                            <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 text-xs text-slate-700">
+                                <div>เวลาเดินทางในแอกซอน ($t_{\text{axon}}$): <strong id="t-axon-text" class="text-indigo-800">30.00 ms</strong></div>
+                                <div>เวลาหน่วงไซแนปส์ ($t_{\text{synapse}}$): <strong id="t-syn-text" class="text-indigo-800">1.50 ms</strong> (0.5 ms/จุด)</div>
+                                <div class="mt-1 pt-1 border-t border-indigo-200 font-bold text-sm text-indigo-900">เวลารวมทั้งหมด ($t_{\text{total}}$): <span id="t-total-text">31.50 ms</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Chart container for Doughnut Breakdown -->
+                        <div class="chart-container">
+                            <canvas id="reflexTimeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= SECTION 4: EXAMPLES EXPLORER ================= -->
+        <section id="tab-examples" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">คลังตัวอย่างโจทย์และการแสดงวิธีทำเชิงลึก</h2>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    รวมตัวอย่างคำนวณชีววิทยาประสาทตามแนวข้อสอบจริง พร้อมการแสดงขั้นตอนแทนค่าสูตรและแนวคิดทางชีววิทยา สามารถคลิก "แสดงวิธีทำ" เพื่อตรวจสอบการคำนวณแบบ MathJax
+                </p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex gap-2 overflow-x-auto pb-2" id="example-filters">
+                <button onclick="filterExamples('all')" class="ex-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow">ทั้งหมด</button>
+                <button onclick="filterExamples('speed')" class="ex-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">อัตราเร็วการนำกระแสประสาท</button>
+                <button onclick="filterExamples('pump')" class="ex-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">การปั๊มไอออน Na+/K+</button>
+                <button onclick="filterExamples('refractory')" class="ex-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">ระยะดื้อ & ความถี่</button>
+            </div>
+
+            <!-- Examples Cards Grid Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="examples-container">
+                <!-- Injected via JavaScript -->
+            </div>
+        </section>
+
+        <!-- ================= SECTION 5: QUIZ SUITE ================= -->
+        <section id="tab-quiz" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 mb-1">ระบบแบบทดสอบวัดประเมินผล (Quiz Suite)</h2>
+                        <p class="text-slate-600 text-sm">
+                            เลือกโหมดแบบทดสอบ: ทำแบบทดสอบตัวเลือกปรนัย หรือทำโจทย์คำนวณแบบระบุเลขที่กลุ่ม/นักเรียน ($N$)
+                        </p>
+                    </div>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="switchQuizMode('mcq')" id="btn-quiz-mcq" class="btn-hitech bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">
+                            <i class="fa-solid fa-list-check mr-1.5"></i>แบบทดสอบปรนัย (5 ข้อ)
+                        </button>
+                        <button onclick="setupGroupQuiz()" id="btn-quiz-group" class="btn-hitech bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">
+                            <i class="fa-solid fa-users mr-1.5"></i>คำนวณแบบกลุ่ม (4 ข้อ)
+                        </button>
+                        <button onclick="setupSoloQuiz()" id="btn-quiz-solo" class="btn-hitech bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">
+                            <i class="fa-solid fa-user mr-1.5"></i>คำนวณแบบเดี่ยว (1 ข้อ)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Sub-Header & Dynamic Container -->
+            <div id="quiz-dynamic-area">
+                <!-- Group, Solo, or MCQ Quiz cards generated here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 py-6 mt-12 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                <span class="text-slate-200 font-semibold">นวัตกรรมการเรียนรู้ชีววิทยา เรื่อง ระบบประสาท</span> &copy; 2026
+            </div>
+            <div>
+                ออกแบบและพัฒนาสำหรับการจัดการเรียนรู้: <span class="text-emerald-400 font-medium">ครูสมโรจน์ สมณาศักดิ์</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- 1. GLOBAL STATE & DATA STRUCTURES ---
+        let activeTab = 'dashboard';
+        let actionChart = null;
+        let speedChart = null;
+        let reflexChart = null;
+        let isSwitchingTab = false; // Recursion prevention lock
+
+        // Multiple Choice Questions (Conceptual Quiz)
+        const mcqQuestions = [
+            {
+                q: "ในระยะพัก (Resting State) ของเซลล์ประสาท ข้อใดอธิบายสภาพศักย์ไฟฟ้าและการกระจายตัวของไอออนได้ถูกต้อง?",
+                options: [
+                    "ภายในเซลล์เป็นลบ (-70 mV) เนื่องจาก Na+ นอกเซลล์มากกว่า K+ ในเซลล์ และมีการปั๊ม 3Na+ ออก : 2K+ เข้า",
+                    "ภายในเซลล์เป็นบวก (+35 mV) เนื่องจาก K+ ทะลักออกนอกเซลล์ผ่าน Voltage-gated channel",
+                    "เยื่อหุ้มเซลล์เปิดช่อง Voltage-gated Na+ channel ตลอดเวลา",
+                    "ความต่างศักย์เท่ากับ 0 mV เนื่องจากเกิดดุลยภาพสมบูรณ์ของประจุไฟฟ้า"
+                ],
+                correct: 0,
+                explain: "ขณะพัก ศักย์ไฟฟ้าอยู่ที่ประมาณ -70 mV ภายในเซลล์เป็นลบเมื่อเทียบกับภายนอก เกิดจากการทำงานของ Na+/K+ Pump (ปั๊ม 3Na+ ออก : 2K+ เข้า) และ Leak channels ที่ยอมให้ K+ รั่วออกได้ดีกว่า"
+            },
+            {
+                q: "ในระยะ Depolarization ของการเกิด Action Potential เหตุการณ์ใดเกิดขึ้นเป็นลำดับแรก?",
+                options: [
+                    "ช่อง Voltage-gated K+ channel เปิดออกอย่างรวดเร็ว",
+                    "สิ่งเร้ากระตุ้นให้ศักย์ไฟฟ้าถึง Threshold (-55 mV) ทำให้ช่อง Voltage-gated Na+ channel เปิด Na+ ไหลเข้าเซลล์",
+                    "Na+/K+ Pump หยุดทำงานถาวร",
+                    "ศักย์ไฟฟ้าลดลงต่ำกว่าระยะพักจนถึง -80 mV"
+                ],
+                correct: 1,
+                explain: "เมื่อสิ่งเร้ากระตุ้นถึงขีดเริ่มเปลี่ยน (Threshold ~ -55 mV) ช่อง Voltage-gated Na+ จะเปิดออก ทำให้ Na+ ทะลักเข้าสู่เซลล์ เปลี่ยนศักย์ไฟฟ้าเป็นบวกขึ้นถึง +35 mV"
+            },
+            {
+                q: "ปัจจัยใดต่อไปนี้ช่วยเพิ่มอัตราเร็วในการนำกระแสประสาทได้มากที่สุด?",
+                options: [
+                    "การมีเยื่อหุ้มไมอีลิน (Myelin Sheath) และขนาดเส้นผ่านศูนย์กลางแอกซอนที่ใหญ่ขึ้น",
+                    "การเพิ่มความยาวของเดนไดรต์และลดจำนวนช่องไอออน",
+                    "การลดอุณหภูมิของร่างกายให้ต่ำลง",
+                    "การไม่มี Node of Ranvier บนเส้นใยประสาท"
+                ],
+                correct: 0,
+                explain: "เยื่อหุ้มไมอีลินทำหน้าที่เป็นฉนวนไฟฟ้า ช่วยให้เกิด Saltatory Conduction (การนำแบบก้าวกระโดด) และแอกซอนขนาดใหญ่มีความต้านทานภายในต่ำ ส่งกระแสประสาทได้เร็วที่สุด (สูงถึง 120 m/s)"
+            },
+            {
+                q: "การส่งสัญญาณผ่านจุดประสานประสาทเคมี (Chemical Synapse) อาศัยไอออนชนิดใดกระตุ้นการหลอมรวมของ Synaptic Vesicle?",
+                options: [
+                    "Potassium ion (K+)",
+                    "Sodium ion (Na+)",
+                    "Calcium ion (Ca2+)",
+                    "Chloride ion (Cl-)"
+                ],
+                correct: 2,
+                explain: "เมื่อ Action Potential เคลื่อนมาถึงปลายแอกซอน จะเปิดช่อง Voltage-gated Ca2+ ทำให้ Ca2+ ไหลเข้าสู่ปลายเซลล์ กระตุ้นให้ Synaptic Vesicle รวมกับเยื่อหุ้มเซลล์และปล่อยสารสื่อประสาท"
+            },
+            {
+                q: "ระยะดื้อเด็ดขาด (Absolute Refractory Period) มีความสำคัญทางชีววิทยาอย่างไร?",
+                options: [
+                    "ช่วยให้เซลล์ประสาทรับสิ่งเร้าใหม่ได้ทันทีโดยไม่ต้องพัก",
+                    "ป้องกันไม่ให้กระแสประสาทเดินทางย้อนกลับทางเดิม และจำกัดความถี่สูงสุดในการส่งกระแสประสาท",
+                    "ทำให้ศักย์ไฟฟ้าพักเปลี่ยนจาก -70 mV เป็น +100 mV",
+                    "กระตุ้นให้เกิดการสร้างเยื่อหุ้มไมอีลินเพิ่มขึ้น"
+                ],
+                correct: 1,
+                explain: "ในระยะดื้อเด็ดขาด ช่อง Voltage-gated Na+ จะอยู่ในสภาวะ Inactivated ไม่สามารถถูกกระตุ้นซ้ำได้ จึงทำให้กระแสประสาทเดินทางไปในทิศทางเดียวและจำกัดความถี่สูงสุดในการส่งสัญญาณ"
+            }
+        ];
+
+        // Scenarios Base for Dynamic Parametric Quizzes
+        const scenariosBase = [
+            {
+                id: 'conduction_speed',
+                category: 'speed',
+                type: 'อัตราเร็วการส่งกระแสประสาท',
+                title: 'อัตราเร็วการส่งกระแสประสาทในใยประสาท',
+                desc: 'ใยประสาทที่มีเยื่อหุ้มไมอีลินเส้นหนึ่ง ส่งกระแสประสาทเป็นระยะทาง <b>[N]</b>0 cm (เท่ากับ 0.<b>[N]</b> m) โดยใช้เวลาทั้งหมด 0.005 วินาที จงคำนวณหาอัตราเร็วของการนำกระแสประสาทในใยประสาทนี้ (หน่วย m/s)',
+                ansUnit: 'm/s',
+                solve: (n) => 20 * n,
+                formula: '$$ v = \\frac{\\Delta s}{\\Delta t} = \\frac{0.1 \\times N}{0.005} = 20(N)\\ \\text{m/s} $$'
+            },
+            {
+                id: 'max_frequency',
+                category: 'refractory',
+                type: 'ความถี่สูงสุดของ Action Potential',
+                title: 'ขีดจำกัดความถี่การส่ง Action Potential',
+                desc: 'เซลล์ประสาทสั่งการชนิดหนึ่งมีระยะดื้อเด็ดขาด (Absolute Refractory Period) นานเท่ากับ <b>[N]</b> มิลลิวินาที ($[N] \\times 10^{-3}\\ \\text{s}$) จงหาความถี่สูงสุดในการส่ง Action Potential ได้กี่ครั้งต่อวินาที (Hz)',
+                ansUnit: 'Hz',
+                solve: (n) => 1000 / n,
+                formula: '$$ f_{\\max} = \\frac{1}{t_{\\text{ref}}} = \\frac{1}{N \\times 10^{-3}} = \\frac{1000}{N}\\ \\text{Hz} $$'
+            },
+            {
+                id: 'sodium_pump',
+                category: 'pump',
+                type: 'การปั๊มไอออน Na+/K+',
+                title: 'จำนวนไอออน Sodium (Na+) ที่ถูกปั๊มออก',
+                desc: 'ในขณะรักษาสภาพศักย์ไฟฟ้าพัก เยื่อหุ้มเซลล์ประสาทมีโปรตีนตัวพา $\\text{Na}^+/\\text{K}^+\\ \\text{Pump}$ ทำงานปั๊มไอออนผ่านเยื่อหุ้มไปทั้งหมด <b>[N]</b>00 รอบ จงคำนวณหาจำนวนไอออนของ $\\text{Na}^+$ รวมที่ถูกปั๊มออกนอกเซลล์',
+                ansUnit: 'ไอออน',
+                solve: (n) => 300 * n,
+                formula: '$$ N_{\\text{Na}^+} = 3 \\times (N \\times 100) = 300(N)\\ \\text{ไอออน} $$'
+            },
+            {
+                id: 'synaptic_delay',
+                category: 'speed',
+                type: 'เวลาการส่งสัญญาณรวมผ่าน Synapse',
+                title: 'ระยะเวลารวมในวงจรรีเฟล็กซ์',
+                desc: 'วงจรรีเฟล็กซ์หนึ่งมีระยะทางของเดนไดรต์และแอกซอนรวม 0.9 เมตร นำสัญญาณด้วยความเร็ว 30 m/s และมีจุดประสานประสาท (Synapse) จำนวน <b>[N]</b> จุด โดยแต่ละจุดมี Synaptic Delay นาน 0.5 ms ($0.0005\\ \\text{s}$) จงหาเวลารวมทั้งหมดในการส่งสัญญาณ (หน่วย ms)',
+                ansUnit: 'ms',
+                solve: (n) => 30 + (0.5 * n),
+                formula: '$$ t_{\\text{total}} = t_{\\text{axon}} + t_{\\text{synapse}} = \\left(\\frac{0.9}{30} \\times 1000\\right) + (0.5 \\times N) = 30 + 0.5(N)\\ \\text{ms} $$'
+            },
+            {
+                id: 'saltatory_conduction',
+                category: 'speed',
+                type: 'กระแสประสาทแบบ Saltatory',
+                title: 'การกระโดดของกระแสประสาทข้าม Node of Ranvier',
+                desc: 'กระแสประสาทเคลื่อนที่แบบ Saltatory Conduction กระโดดข้าม Node of Ranvier จำนวน <b>[N]</b> ข้อ โดยแต่ละช่วง Node ห่างกัน $1.5\\ \\text{mm}$ ($0.0015\\ \\text{m}$) หากใช้เวลารวม $0.0001\\ \\text{s}$ จงหาอัตราเร็วของการส่งกระแสประสาท (หน่วย m/s)',
+                ansUnit: 'm/s',
+                solve: (n) => 15 * n,
+                formula: '$$ v = \\frac{\\Delta s}{\\Delta t} = \\frac{N \\times 0.0015}{0.0001} = 15(N)\\ \\text{m/s} $$'
+            },
+            {
+                id: 'potassium_pump',
+                category: 'pump',
+                type: 'การนำเข้าไอออน K+',
+                title: 'จำนวนไอออน Potassium (K+) ที่ถูกนำเข้าเซลล์',
+                desc: 'ในการทำงานของ $\\text{Na}^+/\\text{K}^+\\ \\text{Pump}$ เพื่อรักษาศักย์ไฟฟ้าพัก หากเซลล์มีการปั๊มไอออน $\\text{Na}^+$ ออกนอกเซลล์ไปรวมทั้งสิ้น <b>[N]</b>,000 ไอออน จงคำนวณหาจำนวนไอออนของ $\\text{K}^+$ ที่ถูกปั๊มเข้าสู่ภายในเซลล์พร้อมกัน',
+                ansUnit: 'ไอออน K+',
+                solve: (n) => (2000 * n) / 3,
+                formula: '$$ N_{\\text{K}^+} = \\frac{2}{3} \\times (N \\times 1000) = \\frac{2000(N)}{3}\\ \\text{ไอออน} $$'
+            }
+        ];
+
+        // Solved Examples Repository
+        const exampleData = [
+            {
+                category: 'speed',
+                type: 'อัตราเร็วการนำกระแสประสาท',
+                title: 'การหาอัตราเร็วของการส่งสัญญาณประสาทในแอกซอน',
+                q: 'เส้นประสาทกลุ่ม A มีเยื่อหุ้มไมอีลิน นำกระแสประสาทเป็นระยะทาง 0.6 เมตร ในเวลา 0.005 วินาที จงคำนวณหาอัตราเร็วของการนำกระแสประสาท',
+                method: '$$ v = \\frac{\\Delta s}{\\Delta t} $$ $$ v = \\frac{0.6\\ \\text{m}}{0.005\\ \\text{s}} = 120\\ \\text{m/s} $$ $$ \\text{คำตอบ: อัตราเร็วการนำกระแสประสาทเท่ากับ } 120\\ \\text{เมตร/วินาที} $$'
+            },
+            {
+                category: 'refractory',
+                type: 'ความถี่สูงสุดของการส่ง Action Potential',
+                title: 'การคำนวณขีดจำกัดความถี่จากระยะดื้อเด็ดขาด',
+                q: 'เซลล์ประสาทชนิดหนึ่งมีระยะดื้อเด็ดขาด (Absolute Refractory Period) นาน 2 มิลลิวินาที ($0.002\\ \\text{s}$) จงคำนวณหาความถี่สูงสุดในการส่งกระแสประสาทต่อวินาที',
+                method: '$$ f_{\\max} = \\frac{1}{t_{\\text{ref}}} $$ $$ f_{\\max} = \\frac{1}{0.002\\ \\text{s}} = 500\\ \\text{Hz} $$ $$ \\text{คำตอบ: เซลล์ประสาทสามารถส่งกระแสประสาทได้สูงสุด } 500\\ \\text{ครั้ง/วินาที} $$'
+            },
+            {
+                category: 'pump',
+                type: 'การทำงานของ Na+/K+ Pump',
+                title: 'การคำนวณอัตราส่วนการแลกเปลี่ยนไอออนผ่านเยื่อหุ้มเซลล์',
+                q: 'ในการทำงานของ $\\text{Na}^+/\\text{K}^+\\ \\text{Pump}$ 1 รอบ จะส่ง $\\text{Na}^+$ ออกนอกเซลล์ 3 ไอออน และนำ $\\text{K}^+$ เข้าสู่เซลล์ 2 ไอออน หากปั๊มทำงานไปทั้งหมด 1,500 รอบ จงหาจำนวน $\\text{Na}^+$ รวมที่ถูกส่งออกนอกเซลล์',
+                method: '$$ N_{\\text{Na}^+} = 3 \\times \\text{จำนวนรอบ} $$ $$ N_{\\text{Na}^+} = 3 \\times 1500 = 4,500\\ \\text{ไอออน} $$ $$ \\text{คำตอบ: ไอออน sodium ถูกส่งออกนอกเซลล์ทั้งหมด } 4,500\\ \\text{ไอออน} $$'
+            },
+            {
+                category: 'speed',
+                type: 'เวลาส่งสัญญาณในวงจรประสาท',
+                title: 'เวลาหน่วง ณ จุดประสานประสาท (Synaptic Delay)',
+                q: 'ใยประสาทมีความยาว 0.4 m นำสัญญาณด้วยอัตราเร็ว 80 m/s มีจุดประสานประสาท (Synapse) 2 จุด โดยแต่ละจุดล่าช้า $0.5\\ \\text{ms}$ ($0.0005\\ \\text{s}$) จงคำนวณหาระยะเวลารวมที่ใช้ในการส่งสัญญาณประสาท',
+                method: '$$ t_{\\text{axon}} = \\frac{s}{v} = \\frac{0.4}{80} = 0.005\\ \\text{s} = 5\\ \\text{ms} $$ $$ t_{\\text{synapse}} = 2 \\times 0.5 = 1.0\\ \\text{ms} $$ $$ t_{\\text{total}} = t_{\\text{axon}} + t_{\\text{synapse}} = 5.0 + 1.0 = 6.0\\ \\text{ms} $$'
+            }
+        ];
+
+        let currentQuizScenarios = {};
+
+        // --- 2. NAVIGATION & TAB SWITCHING ---
+        function switchTab(tabId) {
+            // Guard against infinite call stack recursion
+            if (isSwitchingTab) return;
+            isSwitchingTab = true;
+
+            try {
+                activeTab = tabId;
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+                
+                const targetTab = document.getElementById(`tab-${tabId}`);
+                if (targetTab) {
+                    targetTab.classList.remove('hidden');
+                }
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('text-emerald-700', 'bg-emerald-50');
+                    btn.classList.add('text-slate-600');
+                });
+
+                const activeBtn = document.getElementById(`nav-${tabId}`);
+                if (activeBtn) {
+                    activeBtn.classList.add('text-emerald-700', 'bg-emerald-50');
+                    activeBtn.classList.remove('text-slate-600');
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                if (tabId === 'dashboard') {
+                    renderCharts();
+                } else if (tabId === 'simulators') {
+                    renderReflexChart();
+                } else if (tabId === 'examples') {
+                    renderExamples('all');
+                } else if (tabId === 'quiz') {
+                    const dynamicArea = document.getElementById('quiz-dynamic-area');
+                    if (dynamicArea && !dynamicArea.children.length) {
+                        renderMCQQuiz();
+                    }
+                }
+
+                typesetMath();
+            } finally {
+                isSwitchingTab = false;
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('open');
+        }
+
+        function typesetMath(container = null) {
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                MathJax.typesetPromise(container ? [container] : null).catch(err => console.warn('MathJax err:', err));
+            }
+        }
+
+        // --- 3. CHART.JS VISUALIZATIONS ---
+        function renderCharts() {
+            // Chart 1: Action Potential Curve Line Chart
+            const ctxAP = document.getElementById('actionPotentialChart').getContext('2d');
+            if (actionChart) actionChart.destroy();
+
+            actionChart = new Chart(ctxAP, {
+                type: 'line',
+                data: {
+                    labels: ['0 ms', '1 ms', '1.5 ms', '2 ms', '2.5 ms', '3 ms', '4 ms', '5 ms'],
+                    datasets: [{
+                        label: 'ความต่างศักย์ไฟฟ้าเยื่อหุ้มเซลล์ (mV)',
+                        data: [-70, -70, -55, 35, -30, -75, -80, -70],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: '#059669',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: -90,
+                            max: 50,
+                            title: { display: true, text: 'Voltage (mV)', font: { family: 'Prompt' } },
+                            grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Time (ms)', font: { family: 'Prompt' } },
+                            grid: { color: 'rgba(226, 232, 240, 0.6)' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `ศักย์ไฟฟ้า: ${context.parsed.y} mV`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Conduction Speed Bar Chart
+            const ctxSpeed = document.getElementById('conductionSpeedChart').getContext('2d');
+            if (speedChart) speedChart.destroy();
+
+            speedChart = new Chart(ctxSpeed, {
+                type: 'bar',
+                data: {
+                    labels: ['A-alpha (13-20 µm)', 'A-beta (6-12 µm)', 'B (1-3 µm)', 'C (0.2-1.5 µm)'],
+                    datasets: [{
+                        label: 'อัตราเร็วสูงสุด (m/s)',
+                        data: [120, 75, 15, 2],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.85)',
+                            'rgba(20, 184, 166, 0.85)',
+                            'rgba(6, 182, 212, 0.85)',
+                            'rgba(148, 163, 184, 0.85)'
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 130,
+                            title: { display: true, text: 'Conduction Velocity (m/s)', font: { family: 'Prompt' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Action Potential Phase Highlighter Controls
+        function highlightPhase(phaseIndex) {
+            const phaseExplanations = [
+                "<strong>1. ภาวะพัก (Resting State):</strong> ศักย์ไฟฟ้าอยู่ที่ประมาณ $-70\\text{ mV}$ ช่อง $\\text{Na}^+$ และ $\\text{K}^+$ แบบเปิดปิดด้วยไฟฟ้าปิดอยู่ $\\text{Na}^+/\\text{K}^+\\ \\text{Pump}$ ปั๊มแลกเปลี่ยนไอออนตลอดเวลา",
+                "<strong>2. Depolarization (Threshold):</strong> สิ่งเร้ากระตุ้นให้ศักย์ไฟฟ้าถึง $-55\\text{ mV}$ ช่อง $\\text{Voltage-gated Na}^+$ เปิด กระแส $\\text{Na}^+$ ทะลักเข้าสู่เซลล์",
+                "<strong>3. Action Potential Peak:</strong> ศักย์ไฟฟ้าพุ่งขึ้นแตะจุดสูงสุด $+35\\text{ mV}$ ช่อง $\\text{Na}^+$ เริ่มปิดตัวลง (Inactivation state)",
+                "<strong>4. Repolarization:</strong> ช่อง $\\text{Voltage-gated K}^+$ เปิดเต็มที่ ไอออน $\\text{K}^+$ ทะลักออกนอกเซลล์ นำศักย์ไฟฟ้ากลับลงมาเป็นลบ",
+                "<strong>5. Hyperpolarization:</strong> ช่อง $\\text{K}^+$ ปิดช้ากว่าปกติ ศักย์ไฟฟ้าลดต่ำลงถึง $-80\\text{ mV}$ เกิดระยะดื้อเด็ดขาด (Absolute Refractory Period)"
+            ];
+
+            const phaseLabels = [
+                "1. ศักย์ไฟฟ้าพัก (Resting Potential)",
+                "2. จุดเริ่มเปลี่ยน (Depolarization)",
+                "3. จุดสูงสุด (Peak Potential +35 mV)",
+                "4. ระยะลดศักย์ไฟฟ้า (Repolarization)",
+                "5. ระยะศักย์ไฟฟ้าต่ำกว่าปกติ (Hyperpolarization)"
+            ];
+
+            document.getElementById('current-phase-label').innerText = phaseLabels[phaseIndex];
+            document.getElementById('phase-explanation').innerHTML = phaseExplanations[phaseIndex];
+            typesetMath(document.getElementById('phase-explanation'));
+        }
+
+        function updateFiberDetail() {
+            const val = document.getElementById('fiber-select').value;
+            const details = {
+                'A-alpha': '<strong>Type A-alpha:</strong> มีเยื่อหุ้มไมอีลินหนาและเส้นผ่านศูนย์กลางใหญ่ที่สุด ($13-20\\ \\mu\\text{m}$) อัตราเร็วสูงถึง $80-120\\ \\text{m/s}$ นำสัญญาณสั่งการกล้ามเนื้อลาย',
+                'A-beta': '<strong>Type A-beta:</strong> มีเยื่อหุ้มไมอีลินขนาดปานกลาง ($6-12\\ \\mu\\text{m}$) อัตราเร็ว $35-75\\ \\text{m/s}$ นำสัญญาณรับสัมผัสและแรงกด',
+                'B': '<strong>Type B:</strong> มีเยื่อหุ้มไมอีลินบาง ($1-3\\ \\mu\\text{m}$) อัตราเร็ว $3-15\\ \\text{m/s}$ นำสัญญาณในระบบประสาทอัตโนวัติ preganglionic',
+                'C': '<strong>Type C:</strong> ไม่มีเยื่อหุ้มไมอีลิน (Unmyelinated) ขนาดเล็ก ($0.2-1.5\\ \\mu\\text{m}$) อัตราเร็วช้าที่สุด $0.5-2\\ \\text{m/s}$ นำความรู้สึกลึกๆ และเจ็บปวดช้า'
+            };
+            document.getElementById('fiber-detail-box').innerHTML = details[val];
+            typesetMath(document.getElementById('fiber-detail-box'));
+        }
+
+        // --- 4. SIMULATOR CALCULATORS ---
+        function calcNernst() {
+            const kOut = parseFloat(document.getElementById('nernst-k-out').value) || 5;
+            const kIn = parseFloat(document.getElementById('nernst-k-in').value) || 140;
+
+            const eK = 61 * Math.log10(kOut / kIn);
+            document.getElementById('nernst-result').innerText = `${eK.toFixed(2)} mV`;
+        }
+
+        function calcRefractory() {
+            const tRef = parseFloat(document.getElementById('ref-time-input').value) || 2.0;
+            const fMax = 1000 / tRef;
+            document.getElementById('ref-result').innerText = `${fMax.toFixed(2)} Hz (ครั้ง/วินาที)`;
+        }
+
+        function updateReflexCalc() {
+            const s = parseFloat(document.getElementById('reflex-dist').value) || 0.9;
+            const v = parseFloat(document.getElementById('reflex-speed').value) || 30;
+            const nSyn = parseInt(document.getElementById('reflex-synapses').value) || 3;
+
+            const tAxon = (s / v) * 1000; // in ms
+            const tSyn = nSyn * 0.5; // in ms
+            const tTotal = tAxon + tSyn;
+
+            document.getElementById('t-axon-text').innerText = `${tAxon.toFixed(2)} ms`;
+            document.getElementById('t-syn-text').innerText = `${tSyn.toFixed(2)} ms`;
+            document.getElementById('t-total-text').innerText = `${tTotal.toFixed(2)} ms`;
+
+            renderReflexChart(tAxon, tSyn);
+        }
+
+        function renderReflexChart(tAxon = 30, tSyn = 1.5) {
+            const ctxReflex = document.getElementById('reflexTimeChart').getContext('2d');
+            if (reflexChart) reflexChart.destroy();
+
+            reflexChart = new Chart(ctxReflex, {
+                type: 'doughnut',
+                data: {
+                    labels: ['เวลาเคลื่อนที่ในแอกซอน (Axon Travel)', 'เวลาหน่วง ณ จุดไซแนปส์ (Synaptic Delay)'],
+                    datasets: [{
+                        data: [tAxon, tSyn],
+                        backgroundColor: ['#10b981', '#6366f1'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        // --- 5. SOLVED EXAMPLES EXPLORER ---
+        function renderExamples(filterCategory = 'all') {
+            const container = document.getElementById('examples-container');
+            const filtered = filterCategory === 'all' 
+                ? exampleData 
+                : exampleData.filter(ex => ex.category === filterCategory);
+
+            container.innerHTML = filtered.map((ex, idx) => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">${ex.type}</span>
+                            <span class="text-xs text-slate-400 font-mono">ตัวอย่าง ${idx + 1}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm mb-2">${ex.title}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">${ex.q}</p>
+                    </div>
+
+                    <div>
+                        <button id="btn-sol-${idx}" onclick="toggleSolution(${idx})" class="w-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 py-2 rounded-xl text-xs font-semibold transition">
+                            <i class="fa-solid fa-eye mr-1.5"></i>แสดงวิธีทำและแนวคิด
+                        </button>
+
+                        <div id="sol-${idx}" class="hidden mt-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-800 space-y-2">
+                            <div class="font-bold text-emerald-800">ขั้นตอนการคิดคำนวณ:</div>
+                            <div class="mathjax-container">${ex.method}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            typesetMath(container);
+        }
+
+        function filterExamples(category) {
+            document.querySelectorAll('.ex-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+                btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+            });
+            event.target.classList.add('bg-emerald-600', 'text-white', 'shadow');
+            event.target.classList.remove('bg-white', 'text-slate-600', 'border');
+
+            renderExamples(category);
+        }
+
+        function toggleSolution(index) {
+            const solDiv = document.getElementById(`sol-${index}`);
+            const btn = document.getElementById(`btn-sol-${index}`);
+
+            if (solDiv.classList.contains('hidden')) {
+                solDiv.classList.remove('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash mr-1.5"></i>ซ่อนวิธีทำ';
+                typesetMath(solDiv);
+            } else {
+                solDiv.classList.add('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-eye mr-1.5"></i>แสดงวิธีทำและแนวคิด';
+            }
+        }
+
+        // --- 6. QUIZ SUITE ENGINE ---
+        function switchQuizMode(mode) {
+            if (mode === 'mcq') {
+                renderMCQQuiz();
+            } else if (mode === 'group') {
+                setupGroupQuiz();
+            } else if (mode === 'solo') {
+                setupSoloQuiz();
+            }
+        }
+
+        // --- 6A. MULTIPLE CHOICE QUIZ (ปรนัย 5 ข้อ) ---
+        function renderMCQQuiz() {
+            const dynamicArea = document.getElementById('quiz-dynamic-area');
+            currentQuizScenarios = {}; // clear parametric cache
+
+            let html = `
+                <div class="space-y-6 max-w-4xl mx-auto">
+                    <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100 flex items-center justify-between text-xs text-indigo-900">
+                        <span><i class="fa-solid fa-circle-info mr-2"></i><strong>โหมดทดสอบปรนัย:</strong> เลือกคำตอบที่ถูกต้องที่สุดสำหรับแต่ละข้อ แล้วกดตรวจคำตอบรวม</span>
+                        <button onclick="checkAllMCQ()" class="btn-hitech bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold">
+                            <i class="fa-solid fa-check-double mr-1"></i>ส่งและตรวจคำตอบทั้งหมด
+                        </button>
+                    </div>
+                    <div id="mcq-container" class="space-y-6">
+            `;
+
+            mcqQuestions.forEach((qObj, idx) => {
+                html += `
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4" id="mcq-card-${idx}">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-slate-900 text-sm leading-snug">
+                                <span class="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-full mr-2">ข้อ ${idx + 1}</span>
+                                ${qObj.q}
+                            </h4>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            ${qObj.options.map((opt, optIdx) => `
+                                <label class="flex items-center space-x-3 p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-indigo-50/50 cursor-pointer transition">
+                                    <input type="radio" name="mcq-q-${idx}" value="${optIdx}" class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-slate-700 font-medium">${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div id="mcq-result-${idx}" class="hidden pt-3 border-t border-slate-100"></div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                    <div class="text-center pt-4">
+                        <button onclick="checkAllMCQ()" class="btn-hitech bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl font-bold shadow text-sm">
+                            <i class="fa-solid fa-paper-plane mr-2"></i>ตรวจคำตอบปรนัยทั้งหมด
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            dynamicArea.innerHTML = html;
+            typesetMath(dynamicArea);
+        }
+
+        function checkAllMCQ() {
+            let score = 0;
+            mcqQuestions.forEach((qObj, idx) => {
+                const selected = document.querySelector(`input[name="mcq-q-${idx}"]:checked`);
+                const resultDiv = document.getElementById(`mcq-result-${idx}`);
+                const cardEl = document.getElementById(`mcq-card-${idx}`);
+
+                if (!selected) {
+                    resultDiv.innerHTML = `
+                        <div class="bg-amber-50 text-amber-800 p-3 rounded-xl text-xs font-semibold border border-amber-200">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> ยังไม่ได้เลือกคำตอบสำหรับข้อนี้
+                        </div>
+                    `;
+                    resultDiv.classList.remove('hidden');
+                    return;
+                }
+
+                const userChoice = parseInt(selected.value);
+                const isCorrect = userChoice === qObj.correct;
+
+                if (isCorrect) score++;
+
+                resultDiv.innerHTML = isCorrect ? `
+                    <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-xs text-emerald-900 space-y-1">
+                        <div class="font-bold flex items-center"><i class="fa-solid fa-circle-check text-emerald-600 text-lg mr-2"></i> ถูกต้อง!</div>
+                        <p>${qObj.explain}</p>
+                    </div>
+                ` : `
+                    <div class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs text-rose-900 space-y-1">
+                        <div class="font-bold flex items-center"><i class="fa-solid fa-circle-xmark text-rose-500 text-lg mr-2"></i> ยังไม่ถูกต้อง</div>
+                        <p><strong>คำตอบที่ถูกต้อง:</strong> ${qObj.options[qObj.correct]}</p>
+                        <p class="text-slate-600 border-t border-rose-100 pt-1 mt-1">${qObj.explain}</p>
+                    </div>
+                `;
+
+                resultDiv.classList.remove('hidden');
+            });
+
+            typesetMath(document.getElementById('quiz-dynamic-area'));
+        }
+
+        // --- 6B. PARAMETRIC CALCULATION QUIZ (คำนวณตาม N) ---
+        function formatDesc(desc, nVal) {
+            let displayN = nVal !== null && nVal !== undefined && nVal !== '' ? nVal : '?';
+            let formatted = desc;
+            if (formatted.includes('<b>[N]</b>')) {
+                formatted = formatted.replace('<b>[N]</b>', `<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-sm">${displayN}</span>`);
+            }
+            if (formatted.includes('[N]')) {
+                formatted = formatted.replaceAll('[N]', `${displayN}`);
+            }
+            return formatted;
+        }
+
+        function createQuizCardHTML(scenario, index, isSolo = false) {
+            const cardId = isSolo ? `solo-0` : `group-${index}`;
+            const title = isSolo ? 'แบบทดสอบคำนวณรายบุคคล (Solo Quiz)' : `โจทย์ประจำกลุ่มเรียนที่ ${index + 1}`;
+            const inputLabel = isSolo ? 'ป้อนเลขที่ของนักเรียน (ค่า N):' : 'ป้อนผลรวมเลขที่สมาชิกในกลุ่ม (ค่า N):';
+
+            return `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-6" id="card-${cardId}">
+                <div class="bg-gradient-to-r ${isSolo ? 'from-cyan-700 to-teal-700' : 'from-emerald-700 to-teal-700'} p-4 text-white flex justify-between items-center">
+                    <h3 class="font-bold text-sm sm:text-base"><i class="fa-solid ${isSolo ? 'fa-user' : 'fa-users'} mr-2"></i>${title}</h3>
+                    <span class="text-xs bg-white/20 px-2.5 py-1 rounded font-mono">${scenario.type}</span>
+                </div>
+                
+                <div class="p-5 space-y-4">
+                    <h4 class="font-bold text-slate-900 text-sm">${scenario.title}</h4>
+                    
+                    <div class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200" id="desc-${cardId}">
+                        ${formatDesc(scenario.desc, null)}
+                    </div>
+
+                    <!-- Quick Preset N Toolbar -->
+                    <div class="flex items-center space-x-2 text-xs">
+                        <span class="text-slate-500 font-medium">ตัวช่วยทดสอบค่า N:</span>
+                        <button onclick="setSampleN('${cardId}', 5)" class="px-2 py-1 bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 rounded font-mono font-medium border border-slate-200 transition">ใช้ N = 5</button>
+                        <button onclick="setSampleN('${cardId}', 12)" class="px-2 py-1 bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 rounded font-mono font-medium border border-slate-200 transition">ใช้ N = 12</button>
+                        <button onclick="randomizeN('${cardId}')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded font-semibold border border-emerald-200 transition">
+                            <i class="fa-solid fa-dice mr-1"></i>สุ่มค่า N
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${inputLabel}</label>
+                            <input type="number" id="input-n-${cardId}" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500" placeholder="ระบุตัวเลข N..." oninput="updateQuizText('${cardId}')">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">คำตอบที่คำนวณได้ (${scenario.ansUnit}):</label>
+                            <input type="text" id="input-ans-${cardId}" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500" placeholder="คำตอบ (เช่น 100 หรือ 66.67)">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="checkAnswer('${cardId}')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-xl text-xs font-bold transition shadow">
+                            <i class="fa-solid fa-check mr-1.5"></i>ตรวจคำตอบ
+                        </button>
+                        <button onclick="clearQuizCard('${cardId}')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-4 py-2.5 rounded-xl text-xs font-medium transition" title="ล้างค่าทั้งหมด">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+
+                    <div id="result-${cardId}" class="hidden pt-3 border-t border-slate-100"></div>
+                </div>
+            </div>
+            `;
+        }
+
+        function setSampleN(cardId, nVal) {
+            document.getElementById(`input-n-${cardId}`).value = nVal;
+            updateQuizText(cardId);
+        }
+
+        function randomizeN(cardId) {
+            const rand = Math.floor(Math.random() * 20) + 1;
+            setSampleN(cardId, rand);
+        }
+
+        function setupGroupQuiz() {
+            const dynamicArea = document.getElementById('quiz-dynamic-area');
+            dynamicArea.innerHTML = `
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 mb-6 text-xs text-emerald-900 flex justify-between items-center">
+                    <span><i class="fa-solid fa-users text-emerald-600 mr-2"></i><strong>แบบทดสอบคำนวณแบบกลุ่ม:</strong> กรอกผลรวมเลขที่สมาชิกในกลุ่มลงในช่องค่า N เพื่อสร้างโจทย์คำนวณเฉพาะกลุ่ม</span>
+                    <button onclick="setupGroupQuiz()" class="text-emerald-700 underline hover:text-emerald-900 font-bold"><i class="fa-solid fa-arrows-rotate mr-1"></i>สุ่มโจทย์ใหม่</button>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="quiz-grid"></div>
+            `;
+            const grid = document.getElementById('quiz-grid');
+
+            currentQuizScenarios = {};
+            const shuffled = [...scenariosBase].sort(() => 0.5 - Math.random()).slice(0, 4);
+
+            shuffled.forEach((sc, idx) => {
+                const key = `group-${idx}`;
+                currentQuizScenarios[key] = sc;
+                grid.innerHTML += createQuizCardHTML(sc, idx, false);
+            });
+
+            typesetMath(grid);
+        }
+
+        function setupSoloQuiz() {
+            const dynamicArea = document.getElementById('quiz-dynamic-area');
+            currentQuizScenarios = {};
+
+            const sc = scenariosBase[Math.floor(Math.random() * scenariosBase.length)];
+            const key = `solo-0`;
+            currentQuizScenarios[key] = sc;
+
+            dynamicArea.innerHTML = `
+                <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-100 mb-6 text-xs text-cyan-900 flex justify-between items-center max-w-2xl mx-auto">
+                    <span><i class="fa-solid fa-user text-cyan-600 mr-2"></i><strong>แบบทดสอบคำนวณแบบเดี่ยว:</strong> กรอกเลขที่ของนักเรียนลงในช่องค่า N</span>
+                    <button onclick="setupSoloQuiz()" class="text-cyan-700 underline hover:text-cyan-900 font-bold"><i class="fa-solid fa-arrows-rotate mr-1"></i>เปลี่ยนโจทย์</button>
+                </div>
+                <div class="max-w-2xl mx-auto">${createQuizCardHTML(sc, 0, true)}</div>
+            `;
+            typesetMath(dynamicArea);
+        }
+
+        function updateQuizText(cardId) {
+            const nVal = document.getElementById(`input-n-${cardId}`).value;
+            const scenario = currentQuizScenarios[cardId];
+            if (scenario) {
+                document.getElementById(`desc-${cardId}`).innerHTML = formatDesc(scenario.desc, nVal);
+                typesetMath(document.getElementById(`desc-${cardId}`));
+            }
+        }
+
+        function clearQuizCard(cardId) {
+            document.getElementById(`input-n-${cardId}`).value = '';
+            document.getElementById(`input-ans-${cardId}`).value = '';
+            const scenario = currentQuizScenarios[cardId];
+            if (scenario) {
+                document.getElementById(`desc-${cardId}`).innerHTML = formatDesc(scenario.desc, null);
+                typesetMath(document.getElementById(`desc-${cardId}`));
+            }
+            const res = document.getElementById(`result-${cardId}`);
+            res.classList.add('hidden');
+            res.innerHTML = '';
+        }
+
+        function checkAnswer(cardId) {
+            const rawN = document.getElementById(`input-n-${cardId}`).value;
+            const rawAns = document.getElementById(`input-ans-${cardId}`).value;
+            const scenario = currentQuizScenarios[cardId];
+            const resultDiv = document.getElementById(`result-${cardId}`);
+            const cardEl = document.getElementById(`card-${cardId}`);
+
+            // Clean inputs (handle commas like 1,000)
+            const nVal = parseFloat(rawN.replace(/,/g, ''));
+            const userAns = parseFloat(rawAns.replace(/,/g, ''));
+
+            if (isNaN(nVal) || isNaN(userAns)) {
+                alert("กรุณากรอกตัวเลข N และคำตอบให้ครบถ้วนก่อนกดตรวจคำตอบ (สามารถกดปุ่ม 'ใช้ N = 5' หรือ 'สุ่มค่า N' เพื่อทดสอบได้)");
+                return;
+            }
+
+            const correctAns = scenario.solve(nVal);
+            
+            // Flexible Tolerance check (absolute error <= 0.5 or relative error <= 1%)
+            const absDiff = Math.abs(correctAns - userAns);
+            const relDiff = correctAns !== 0 ? absDiff / Math.abs(correctAns) : absDiff;
+            const isCorrect = absDiff <= 0.5 || relDiff <= 0.01;
+
+            if (isCorrect) {
+                cardEl.classList.add('result-correct');
+                setTimeout(() => cardEl.classList.remove('result-correct'), 500);
+            } else {
+                cardEl.classList.add('result-incorrect');
+                setTimeout(() => cardEl.classList.remove('result-incorrect'), 400);
+            }
+
+            let resultHTML = isCorrect ? `
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-center space-y-1">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-2xl"></i>
+                    <h5 class="font-bold text-emerald-900 text-sm">ถูกต้อง! คำนวณถูกต้องตามหลักการทางชีววิทยา</h5>
+                    <p class="text-xs text-emerald-700">เมื่อ N = ${nVal} คำตอบคือ <strong>${correctAns.toFixed(2)}</strong> ${scenario.ansUnit}</p>
+                </div>
+            ` : `
+                <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl text-center space-y-1">
+                    <i class="fa-solid fa-circle-xmark text-rose-500 text-2xl"></i>
+                    <h5 class="font-bold text-rose-900 text-sm">ยังไม่ถูกต้อง ลองทบทวนวิธีคิดดูใหม่นะ</h5>
+                    <p class="text-xs text-rose-700">เมื่อ N = ${nVal} คำตอบที่ถูกต้องคือ <strong>${correctAns.toFixed(2)}</strong> ${scenario.ansUnit} (คุณตอบ ${userAns.toFixed(2)})</p>
+                </div>
+            `;
+
+            resultHTML += `
+                <div class="mt-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-2">
+                    <div class="font-bold text-slate-900"><i class="fa-solid fa-calculator text-emerald-600 mr-1"></i>ขั้นตอนและวิธีแทนค่าสูตร:</div>
+                    <div class="bg-white p-2.5 rounded border border-slate-200 text-center font-mono">${scenario.formula}</div>
+                </div>
+            `;
+
+            resultDiv.innerHTML = resultHTML;
+            resultDiv.classList.remove('hidden');
+            typesetMath(resultDiv);
+        }
+
+        // --- 7. INITIALIZATION ON DOM READY ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCharts();
+            calcNernst();
+            calcRefractory();
+            updateReflexCalc();
+            renderExamples('all');
+        });
+    </script>
+</body>
+
+</html>
